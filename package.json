@@ -1,0 +1,21 @@
+{
+  "name": "ditu-pyq-backend",
+  "version": "1.0.0",
+  "scripts": {
+    "start": "node index.js",
+    "dev": "node index.js"
+  },
+  "dependencies": {
+    "cloudinary": "^2.8.0",
+    "cors": "^2.8.5",
+    "dotenv": "^17.2.3",
+    "express": "^5.2.1",
+    "firebase-admin": "^13.6.0",
+    "googleapis": "^168.0.0",
+    "multer": "^2.0.2",
+    "uuid": "9.0.1"
+  },
+  "engines": {
+    "node": "22"
+  }
+}
