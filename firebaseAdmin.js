@@ -57,11 +57,12 @@ try {
     if (admin.apps.length) {
         db = admin.firestore();
         auth = admin.auth();
+        console.log("✅ Firebase Services Initialized: DB & Auth ready");
     } else {
-        console.error("Firebase App not initialized, skipping services.");
+        console.error("❌ Firebase App not initialized, skipping services.");
     }
 } catch (error) {
-    console.error("Error accessing Firebase services:", error);
+    console.error("❌ Error accessing Firebase services:", error);
 }
 
 module.exports = { admin, db, auth };

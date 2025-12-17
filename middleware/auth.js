@@ -21,7 +21,7 @@ async function verifyAdmin(req, res, next) {
         req.user = decodedToken;
         next();
     } catch (error) {
-        console.error("Auth Error", error);
+        console.error("Auth Token Verification Failed:", error.code, error.message);
         return res.status(401).json({
             error: 'Invalid Token',
             details: error.message,

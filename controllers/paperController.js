@@ -126,6 +126,11 @@ async function deletePaper(req, res) {
 async function getPaperById(req, res) {
     try {
         const { id } = req.params;
+        if (!db) {
+            console.error("❌ DB is undefined in getPaperById");
+            return res.status(500).json({ error: "Database Connection Failed" });
+        }
+        console.log("Fetching paper:", id);
         const doc = await db.collection('papers').doc(id).get();
         if (!doc.exists) {
             return res.status(404).json({ error: 'Paper not found' });
@@ -133,7 +138,7 @@ async function getPaperById(req, res) {
         res.json({ id: doc.id, ...doc.data() });
     } catch (error) {
         console.error('Get Paper Error:', error);
-        res.status(500).json({ error: 'Internal Server Error' });
+        res.status(500).json({ error: 'Internal Server Error', details: error.message });
     }
 }
 
