@@ -79,4 +79,62 @@ async function uploadPaper(req, res) {
     }
 }
 
-module.exports = { uploadPaper };
+// ... existing uploadPaper ...
+
+async function getAllPapers(req, res) {
+    try {
+        const snapshot = await db.collection('papers').orderBy('createdAt', 'desc').get();
+        const papers = [];
+        snapshot.forEach(doc => {
+            papers.push({ id: doc.id, ...doc.data() });
+        });
+        res.json(papers);
+    } catch (error) {
+        console.error("Get Papers Error:", error);
+        res.status(500).json({ error: "Failed to fetch papers" });
+    }
+}
+
+async function deletePaper(req, res) {
+    try {
+        const { id } = req.params;
+        const paperDoc = await db.collection('papers').doc(id).get();
+
+        if (!paperDoc.exists) {
+            return res.status(404).json({ error: "Paper not found" });
+        }
+
+        const paperData = paperDoc.data();
+
+        // Optional: Delete from Cloudinary if public_id is stored
+        if (paperData.cloudinaryPublicId) {
+            try {
+                await cloudinary.uploader.destroy(paperData.cloudinaryPublicId);
+            } catch (cloudError) {
+                console.error("Cloudinary Delete Warning:", cloudError);
+            }
+        }
+
+        await db.collection('papers').doc(id).delete();
+        res.json({ message: "Paper deleted successfully" });
+    } catch (error) {
+        console.error("Delete Paper Error:", error);
+        res.status(500).json({ error: "Failed to delete paper" });
+    }
+}
+
+async function getPaperById(req, res) {
+    try {
+        const { id } = req.params;
+        const doc = await db.collection('papers').doc(id).get();
+        if (!doc.exists) {
+            return res.status(404).json({ error: 'Paper not found' });
+        }
+        res.json({ id: doc.id, ...doc.data() });
+    } catch (error) {
+        console.error('Get Paper Error:', error);
+        res.status(500).json({ error: 'Internal Server Error' });
+    }
+}
+
+module.exports = { uploadPaper, getAllPapers, deletePaper, getPaperById };
