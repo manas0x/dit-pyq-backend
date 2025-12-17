@@ -18,6 +18,11 @@ async function uploadPaper(req, res) {
             sessionYear
         } = req.body;
 
+        // Sanitize inputs
+        const cleanSessionYear = sessionYear ? sessionYear.trim() : '';
+        const cleanSubjectCode = subjectCode ? subjectCode.trim() : '';
+        const cleanSubjectName = subjectName ? subjectName.trim() : '';
+
         // Basic Validation
         if (!examType || !program || !branch || !subjectName || !subjectCode || !semester || !sessionYear) {
             return res.status(400).json({ error: 'Missing required metadata fields' });
@@ -26,14 +31,17 @@ async function uploadPaper(req, res) {
         // Upload to Cloudinary using upload_stream
         const uploadStream = cloudinary.uploader.upload_stream(
             {
-                folder: `ditu-pyq/${sessionYear}/${subjectCode}`,
+                folder: `ditu-pyq/${cleanSessionYear}/${cleanSubjectCode}`,
                 resource_type: 'auto',
-                public_id: `${subjectCode}_${sessionYear}_${uuidv4()}`, // Unique ID
+                public_id: `${cleanSubjectCode}_${cleanSessionYear}_${uuidv4()}`, // Unique ID
             },
             async (error, result) => {
                 if (error) {
                     console.error('Cloudinary Upload Error:', error);
-                    return res.status(500).json({ error: 'Failed to upload file to storage' });
+                    return res.status(500).json({
+                        error: 'Failed to upload file to storage',
+                        details: error.message || error
+                    });
                 }
 
                 try {
@@ -44,10 +52,10 @@ async function uploadPaper(req, res) {
                         examType,
                         program,
                         branch,
-                        subjectName,
-                        subjectCode,
+                        subjectName: cleanSubjectName,
+                        subjectCode: cleanSubjectCode,
                         semester,
-                        sessionYear,
+                        sessionYear: cleanSessionYear,
                         fileURL: result.secure_url,
                         cloudinaryPublicId: result.public_id,
                         uploadedBy: req.user.uid, // From verifyAdmin middleware
